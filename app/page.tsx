@@ -564,74 +564,92 @@ export default function HomePage() {
           <DialogHeader>
             <DialogTitle className="text-white">E-Book Interview</DialogTitle>
             <DialogDescription className="text-gray-400">
-              Question {currentQuestionIndex + 1} of {INTERVIEW_QUESTIONS.length}
+              {interviewLoading
+                ? 'Loading interview questions...'
+                : `Question ${currentQuestionIndex + 1} of ${interviewQuestions.length}`}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-6">
-            <Progress value={((currentQuestionIndex + 1) / INTERVIEW_QUESTIONS.length) * 100} />
-
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">{currentQuestion?.question}</h3>
-
-              {currentQuestion?.type === 'text' ? (
-                <Input
-                  value={interviewResponses[currentQuestion.id] || ''}
-                  onChange={(e) =>
-                    setInterviewResponses({
-                      ...interviewResponses,
-                      [currentQuestion.id]: e.target.value,
-                    })
-                  }
-                  placeholder="Enter your response..."
-                  className="bg-slate-700 border-slate-600 text-white placeholder-gray-500"
-                />
-              ) : (
-                <Textarea
-                  value={interviewResponses[currentQuestion.id] || ''}
-                  onChange={(e) =>
-                    setInterviewResponses({
-                      ...interviewResponses,
-                      [currentQuestion.id]: e.target.value,
-                    })
-                  }
-                  placeholder="Enter your response..."
-                  className="bg-slate-700 border-slate-600 text-white placeholder-gray-500 resize-none"
-                  rows={4}
-                />
-              )}
-            </div>
-
-            <div className="flex gap-3 justify-between">
-              <Button
-                onClick={handlePreviousQuestion}
-                disabled={currentQuestionIndex === 0}
-                variant="outline"
-                className="border-slate-600 text-gray-300 hover:bg-slate-700"
-              >
-                <ChevronLeft className="w-4 h-4 mr-2" />
-                Back
-              </Button>
-
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => handleNextQuestion()}
-                  variant="outline"
-                  className="border-slate-600 text-gray-300 hover:bg-slate-700"
-                >
-                  Skip
-                </Button>
-                <Button
-                  onClick={handleNextQuestion}
-                  className="bg-amber-600 hover:bg-amber-700 text-white"
-                >
-                  {currentQuestionIndex === INTERVIEW_QUESTIONS.length - 1
-                    ? 'Generate E-Book'
-                    : 'Next'}
-                  <ChevronRight className="w-4 h-4 ml-2" />
-                </Button>
+            {interviewLoading ? (
+              <div className="space-y-4">
+                <div className="h-4 bg-slate-700 rounded animate-pulse" />
+                <div className="h-4 bg-slate-700 rounded animate-pulse w-5/6" />
+                <div className="mt-6 h-24 bg-slate-700 rounded animate-pulse" />
               </div>
-            </div>
+            ) : interviewError ? (
+              <div className="bg-amber-900/30 border border-amber-700 rounded p-3">
+                <p className="text-sm text-amber-300">{interviewError}</p>
+              </div>
+            ) : null}
+
+            {!interviewLoading && interviewQuestions.length > 0 && (
+              <>
+                <Progress value={((currentQuestionIndex + 1) / interviewQuestions.length) * 100} />
+
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-white">{currentQuestion?.question}</h3>
+
+                  {currentQuestion?.type === 'text' ? (
+                    <Input
+                      value={interviewResponses[currentQuestion.id] || ''}
+                      onChange={(e) =>
+                        setInterviewResponses({
+                          ...interviewResponses,
+                          [currentQuestion.id]: e.target.value,
+                        })
+                      }
+                      placeholder="Enter your response..."
+                      className="bg-slate-700 border-slate-600 text-white placeholder-gray-500"
+                    />
+                  ) : (
+                    <Textarea
+                      value={interviewResponses[currentQuestion.id] || ''}
+                      onChange={(e) =>
+                        setInterviewResponses({
+                          ...interviewResponses,
+                          [currentQuestion.id]: e.target.value,
+                        })
+                      }
+                      placeholder="Enter your response..."
+                      className="bg-slate-700 border-slate-600 text-white placeholder-gray-500 resize-none"
+                      rows={4}
+                    />
+                  )}
+                </div>
+
+                <div className="flex gap-3 justify-between">
+                  <Button
+                    onClick={handlePreviousQuestion}
+                    disabled={currentQuestionIndex === 0}
+                    variant="outline"
+                    className="border-slate-600 text-gray-300 hover:bg-slate-700"
+                  >
+                    <ChevronLeft className="w-4 h-4 mr-2" />
+                    Back
+                  </Button>
+
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => handleNextQuestion()}
+                      variant="outline"
+                      className="border-slate-600 text-gray-300 hover:bg-slate-700"
+                    >
+                      Skip
+                    </Button>
+                    <Button
+                      onClick={handleNextQuestion}
+                      className="bg-amber-600 hover:bg-amber-700 text-white"
+                    >
+                      {currentQuestionIndex === interviewQuestions.length - 1
+                        ? 'Generate E-Book'
+                        : 'Next'}
+                      <ChevronRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>
